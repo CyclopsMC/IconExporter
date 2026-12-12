@@ -9,7 +9,6 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.HolderLookup;
@@ -37,12 +36,10 @@ import java.util.Map;
  */
 public class CommandExportMetadata implements Command<CommandSourceStack> {
 
-    private final CommandBuildContext context;
     private final IModBase mod;
     private final IIconExporterHelpers helpers;
 
-    public CommandExportMetadata(CommandBuildContext context, IModBase mod, IIconExporterHelpers helpers) {
-        this.context = context;
+    public CommandExportMetadata(IModBase mod, IIconExporterHelpers helpers) {
         this.mod = mod;
         this.helpers = helpers;
     }
@@ -79,6 +76,13 @@ public class CommandExportMetadata implements Command<CommandSourceStack> {
 
     @Override
     public int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        HolderLookup.Provider lookupProvider = context.getSource().getServer().registryAccess();
+        // Client state is accessed and chat messages trigger glyph uploads, so this must run on the render thread
+        Minecraft.getInstance().submitAsync(() -> exportMetadata(lookupProvider));
+        return 0;
+    }
+
+    private void exportMetadata(HolderLookup.Provider lookupProvider) {
         Gson gson = new Gson();
         JsonArray jsonMeta = new JsonArray();
 
@@ -91,7 +95,7 @@ public class CommandExportMetadata implements Command<CommandSourceStack> {
         for (CreativeModeTab creativeModeTab : this.helpers.getCreativeTabs()) {
             for (ItemStack itemStack : creativeModeTab.getDisplayItems()) {
                 try {
-                    jsonMeta.add(itemToJson(this.context, itemStack));
+                    jsonMeta.add(itemToJson(lookupProvider, itemStack));
                 } catch (Exception e) {
                     e.printStackTrace();
                     Minecraft.getInstance().player.sendSystemMessage(Component.translatable("gui.itemexporter.error"));
@@ -124,13 +128,11 @@ public class CommandExportMetadata implements Command<CommandSourceStack> {
         }
 
         Minecraft.getInstance().player.sendSystemMessage(Component.translatable("gui.itemexporter.metadata_export.success", f.getAbsolutePath()));
-
-        return 0;
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> make(CommandBuildContext context, IModBase mod, IIconExporterHelpers helpers) {
+    public static LiteralArgumentBuilder<CommandSourceStack> make(IModBase mod, IIconExporterHelpers helpers) {
         return Commands.literal("exportmetadata")
-                .executes(new CommandExportMetadata(context, mod, helpers));
+                .executes(new CommandExportMetadata(mod, helpers));
     }
 
 }

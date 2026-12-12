@@ -114,6 +114,7 @@ repositories {
             username = project.findProperty("gpr.user") ?: System.getenv("MAVEN_USERNAME") ?: System.getenv("GITHUB_USER")
             password = project.findProperty("gpr.key") ?: System.getenv("MAVEN_KEY") ?: System.getenv("GITHUB_TOKEN")
         }
+        content { includeGroupAndSubgroups('org.cyclops') }
     }
 }
 

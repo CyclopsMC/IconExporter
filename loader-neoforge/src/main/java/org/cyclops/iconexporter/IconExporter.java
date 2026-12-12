@@ -40,8 +40,8 @@ public class IconExporter extends ModBaseNeoForge<IconExporter> {
 
         if (getModHelpers().getMinecraftHelpers().isClientSide()) {
             IconExporterHelpersNeoForge helpers = new IconExporterHelpersNeoForge();
-            root.then(CommandExport.make(context, this, helpers));
-            root.then(CommandExportMetadata.make(context, this, helpers));
+            root.then(CommandExport.make(this, helpers));
+            root.then(CommandExportMetadata.make(this, helpers));
         }
 
         return root;

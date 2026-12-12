@@ -25,7 +25,7 @@ public class IconExporterHelpersNeoForge extends IconExporterHelpersCommon {
 
     @Override
     public String getFluidLocalName(Fluid fluid) {
-        return fluid.getFluidType().getDescription().getString();
+        return fluid.getDescription().getString();
     }
 
     @Override
@@ -43,6 +43,6 @@ public class IconExporterHelpersNeoForge extends IconExporterHelpersCommon {
 
     @Override
     public ArgumentType<String> getModIdArgumentType() {
-        return ModIdArgument.modIdArgument();
+        return ModIdArgument.INSTANCE.toBrigadier();
     }
 }

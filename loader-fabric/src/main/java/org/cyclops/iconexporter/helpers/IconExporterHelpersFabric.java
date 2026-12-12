@@ -1,7 +1,7 @@
 package org.cyclops.iconexporter.helpers;
 
 import com.mojang.brigadier.arguments.ArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.fabricmc.loader.api.FabricLoader;
@@ -46,6 +46,6 @@ public class IconExporterHelpersFabric extends IconExporterHelpersCommon {
 
     @Override
     public ArgumentType<String> getModIdArgumentType() {
-        return StringArgumentType.greedyString(); // TODO: register proper ModIdArgument
+        return StringArgument.greedyString(); // TODO: register proper ModIdArgument
     }
 }

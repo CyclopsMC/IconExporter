@@ -1,13 +1,12 @@
 package org.cyclops.iconexporter.command;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import org.cyclops.cyclopscore.init.IModBase;
@@ -22,14 +21,12 @@ import org.cyclops.iconexporter.helpers.IIconExporterHelpers;
  */
 public class CommandExport implements Command<CommandSourceStack> {
 
-    private final CommandBuildContext context;
     private final boolean paramScale;
     private final ModIdFilter paramModId;
     private final IModBase mod;
     private final IIconExporterHelpers helpers;
 
-    public CommandExport(CommandBuildContext context, boolean paramScale, ModIdFilter paramModId, IModBase mod, IIconExporterHelpers helpers) {
-        this.context = context;
+    public CommandExport(boolean paramScale, ModIdFilter paramModId, IModBase mod, IIconExporterHelpers helpers) {
         this.paramScale = paramScale;
         this.paramModId = paramModId;
         this.mod = mod;
@@ -53,23 +50,23 @@ public class CommandExport implements Command<CommandSourceStack> {
         }
 
         // Open the gui that will render the icons
-        ScreenIconExporter exporter = new ScreenIconExporter(this.context, scale, Minecraft.getInstance().getWindow().getGuiScale(), modId, modIdRegex, this.mod, this.helpers);
+        ScreenIconExporter exporter = new ScreenIconExporter(context.getSource().getServer().registryAccess(), scale, Minecraft.getInstance().getWindow().getGuiScale(), modId, modIdRegex, this.mod, this.helpers);
         Minecraft.getInstance().submitAsync(() -> Minecraft.getInstance().gui.setScreen(exporter));
 
         return 0;
     }
 
-    public static LiteralArgumentBuilder<CommandSourceStack> make(CommandBuildContext context, IModBase mod, IIconExporterHelpers helpers) {
+    public static LiteralArgumentBuilder<CommandSourceStack> make(IModBase mod, IIconExporterHelpers helpers) {
         return Commands.literal("export")
-                .executes(new CommandExport(context, false, ModIdFilter.NONE, mod, helpers))
-                .then(Commands.argument("scale", IntegerArgumentType.integer(1))
-                        .executes(new CommandExport(context, true, ModIdFilter.NONE, mod, helpers))
+                .executes(new CommandExport(false, ModIdFilter.NONE, mod, helpers))
+                .then(Commands.argument("scale", IntegerArgument.integer(1))
+                        .executes(new CommandExport(true, ModIdFilter.NONE, mod, helpers))
                         .then(Commands.literal("mod")
                                 .then(Commands.argument("mod", helpers.getModIdArgumentType())
-                                        .executes(new CommandExport(context, true, ModIdFilter.EXACT, mod, helpers))))
+                                        .executes(new CommandExport(true, ModIdFilter.EXACT, mod, helpers))))
                         .then(Commands.literal("modRegex")
-                                .then(Commands.argument("pattern", StringArgumentType.greedyString())
-                                        .executes(new CommandExport(context, true, ModIdFilter.REGEX, mod, helpers)))));
+                                .then(Commands.argument("pattern", StringArgument.greedyString())
+                                        .executes(new CommandExport(true, ModIdFilter.REGEX, mod, helpers)))));
     }
 
     public static enum ModIdFilter {

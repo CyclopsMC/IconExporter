@@ -39,8 +39,8 @@ public class IconExporterForge extends ModBaseForge<IconExporterForge> {
 
         if (getModHelpers().getMinecraftHelpers().isClientSide()) {
             IconExporterHelpersForge helpers = new IconExporterHelpersForge();
-            root.then(CommandExport.make(context, this, helpers));
-            root.then(CommandExportMetadata.make(context, this, helpers));
+            root.then(CommandExport.make(this, helpers));
+            root.then(CommandExportMetadata.make(this, helpers));
         }
 
         return root;

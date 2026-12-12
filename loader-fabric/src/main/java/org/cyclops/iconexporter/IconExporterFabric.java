@@ -36,8 +36,8 @@ public class IconExporterFabric extends ModBaseFabric<IconExporterFabric> implem
 
         if (getModHelpers().getMinecraftHelpers().isClientSide()) {
             IconExporterHelpersFabric helpers = new IconExporterHelpersFabric();
-            root.then(CommandExport.make(context, this, helpers));
-            root.then(CommandExportMetadata.make(context, this, helpers));
+            root.then(CommandExport.make(this, helpers));
+            root.then(CommandExportMetadata.make(this, helpers));
         }
 
         return root;

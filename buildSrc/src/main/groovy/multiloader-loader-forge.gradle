@@ -19,6 +19,14 @@ repositories {
     }
 }
 
+// Mavenizer queries every Maven repo without credentials and stores GitHub Packages' 401 response as an empty jar,
+// so hide the Cyclops repo until ForgeGradle has passed the repo list to Mavenizer.
+def cyclopsRepo = repositories.named('Cyclops Repo').get()
+repositories.remove(cyclopsRepo)
+afterEvaluate {
+    repositories.add(cyclopsRepo)
+}
+
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
     annotationProcessor 'net.minecraftforge:eventbus-validator:7.0-beta.10'
